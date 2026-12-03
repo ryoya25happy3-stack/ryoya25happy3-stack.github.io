@@ -380,6 +380,21 @@ footer,.tiktok-band,.guide-band{position:relative;z-index:1}
   gtag('js', new Date());
   gtag('config', 'G-GXXQ4B4PGX');
 </script>
+<script>
+  /* GA4カスタムイベント計測（表示・動作には影響しない送信専用コード） */
+  function trackEvent(name, params){ if (typeof gtag === 'function') gtag('event', name, params || {}); }
+  document.addEventListener('click', function(ev){
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="px.a8.net"]') : null;
+    if(!a) return;
+    var name = a.getAttribute('data-lane') || '';
+    if(!name){
+      var row = a.closest('.aff-row');
+      var b = row ? row.querySelector('b') : null;
+      if(b) name = b.textContent.trim();
+    }
+    trackEvent('affiliate_click', { link_name: name || a.textContent.trim(), link_url: a.href });
+  });
+</script>
 </head>
 <body>
 <canvas id="sky" data-sky="home"></canvas>
@@ -1283,6 +1298,7 @@ function render(my, his, names, meta){
     ["過去", "現在", "未来"], ["2人の土台に出ているもの", "今の2人の空気", "この先の鍵"]);
 
   $("result").classList.add("show");
+  trackEvent('fortune_result', {room: 'aishou'});
   location.hash = "result";
 }
 
@@ -1314,6 +1330,7 @@ function buildMeta(raw){ return {my: personMeta(raw.myH, raw.myP), his: personMe
 
 $("form").addEventListener("submit", function(ev){
   ev.preventDefault();
+  trackEvent('fortune_start', {room: 'aishou'});
   const my = readDate("my-y", "my-m", "my-d"), his = readDate("his-y", "his-m", "his-d");
   const names = { me: $("my-name").value.trim() || "あなた", him: $("his-name").value.trim() || "彼" };
   const rawMeta = {myH: $("my-hour").value, myP: $("my-pref").value, hisH: $("his-hour").value, hisP: $("his-pref").value};
@@ -1348,6 +1365,7 @@ $("form").addEventListener("submit", function(ev){
   payBtn.addEventListener("click", function(ev){
     if(window.__paidUnlocked){ ev.preventDefault(); location.hash = "paid"; }
   });
+  payBtn.addEventListener("click", function(){ trackEvent('purchase_click', {room: 'aishou', paid: !!window.__paidUnlocked}); });
   if(params.get("paid") === "1"){
     try {
       const saved = JSON.parse(sessionStorage.getItem("uranai-input") || "null");
@@ -1505,12 +1523,14 @@ function renderPersonal(d, name, meta){
 
   const sec = $("result2");
   sec.style.display = "block";
+  trackEvent('fortune_result', {room: 'kantei'});
   sec.style.animation = "fadein .7s ease";
   location.hash = "result2";
 }
 
 $("form2").addEventListener("submit", function(ev){
   ev.preventDefault();
+  trackEvent('fortune_start', {room: 'kantei'});
   const d2 = readDate("my-y2", "my-m2", "my-d2");
   const nm2 = $("my-name2").value.trim() || "あなた";
   try { sessionStorage.setItem("uranai-input2", JSON.stringify({d:[d2.y, d2.m, d2.d], name: nm2, raw: {h: $("my-hour2").value, p: $("my-pref2").value}})); } catch(e){}
@@ -1539,6 +1559,7 @@ $("form2").addEventListener("submit", function(ev){
   payBtn2.addEventListener("click", function(ev){
     if(window.__paid2Unlocked){ ev.preventDefault(); location.hash = "paid2"; }
   });
+  payBtn2.addEventListener("click", function(){ trackEvent('purchase_click', {room: 'kantei', paid: !!window.__paid2Unlocked}); });
   const params2 = new URLSearchParams(location.search);
   if(params2.get("paid2") === "1"){
     try {
